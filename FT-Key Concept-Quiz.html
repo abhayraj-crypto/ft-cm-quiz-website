@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Freight Tiger Quiz</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.8;
+        }
+        
+        .progress-container {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            height: 10px;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: #3498db;
+            border-radius: 5px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .quiz-content {
+            padding: 30px;
+        }
+        
+        .question {
+            font-size: 22px;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+        
+        .question-number {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .options-container {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .option {
+            padding: 16px 20px;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 18px;
+            transition: all 0.2s ease;
+        }
+        
+        .option:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+        
+        .option.selected {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+        
+        .option.correct {
+            background: #2ecc71;
+            color: white;
+            border-color: #2ecc71;
+        }
+        
+        .option.incorrect {
+            background: #e74c3c;
+            color: white;
+            border-color: #e74c3c;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            font-weight: bold;
+            text-align: center;
+            margin: 15px 0;
+            min-height: 24px;
+            font-size: 18px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        button {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        
+        #prev-btn {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        #prev-btn:hover:not(:disabled) {
+            background: #7f8c8d;
+        }
+        
+        #next-btn {
+            background: #3498db;
+            color: white;
+        }
+        
+        #next-btn:hover:not(:disabled) {
+            background: #2980b9;
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .result-container {
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .result-container h2 {
+            font-size: 32px;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        
+        .score {
+            font-size: 72px;
+            color: #3498db;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .restart-btn {
+            background: #2ecc71;
+            color: white;
+            padding: 16px 40px;
+            margin-top: 20px;
+        }
+        
+        .restart-btn:hover {
+            background: #27ae60;
+        }
+        
+        @media (max-width: 600px) {
+            .question {
+                font-size: 20px;
+            }
+            
+            .option {
+                padding: 14px;
+                font-size: 16px;
+            }
+            
+            button {
+                padding: 12px 20px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Freight Tiger Quiz</h1>
+            <p>Test your knowledge about Freight Tiger operations</p>
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+        </div>
+        
+        <div class="quiz-content" id="quiz-content">
+            <h2 class="question" id="question">Question will be displayed here</h2>
+            <div class="options-container" id="options-container">
+                <!-- Options will be inserted here by JavaScript -->
+            </div>
+            <p class="error-message" id="error-message"></p>
+            <div class="controls">
+                <button id="prev-btn" disabled>Previous</button>
+                <button id="next-btn">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Quiz questions and answers
+        const quizData = [
+            {
+                question: "When was Freight Tiger founded?",
+                options: ["2011", "2012", "2013", "2014"],
+                correct: 3 // 2014 is the correct answer (index 3)
+            },
+            {
+                question: "Which services does Freight Tiger provide nowadays?",
+                options: ["SaaS", "Carrier Matching – FTL", "Embedded Finance", "All of the above"],
+                correct: 3 // All of the above
+            },
+            {
+                question: "Which documents are required for LSP (Logistics Service Provider) onboarding?",
+                options: ["PAN", "LR Copy", "TAN – If required", "Signed Agreement Copy", "All of the above"],
+                correct: 4 // All of the above
+            },
+            {
+                question: "Which core teams are present at the branch level?",
+                options: ["CSM – Customer Service Manager", "PSA – Placement Service Associate", "POD Runner", "Collection POC", "All of the above"],
+                correct: 4 // All of the above
+            },
+            {
+                question: "What is the role of a CSM (Customer Service Manager)?",
+                options: [
+                    "LSP hunting and onboarding, and entering orders into the system (CRM)",
+                    "Searching for vehicles at the right price and placing them",
+                    "Collecting POD from the unloading point",
+                    "Collecting advance and balance payments from the LSP"
+                ],
+                correct: 0 // LSP hunting and onboarding...
+            },
+            {
+                question: "What is the role of a PSA (Placement Service Associate)?",
+                options: [
+                    "LSP hunting and onboarding, and entering orders into the system (CRM)",
+                    "Searching for vehicles at the right price and placing them",
+                    "Collecting POD from the unloading point",
+                    "Collecting advance and balance payments from the LSP"
+                ],
+                correct: 1 // Searching for vehicles...
+            },
+            {
+                question: "What is the role of a POD Runner?",
+                options: [
+                    "LSP hunting and onboarding, and entering orders into the system (CRM)",
+                    "Searching for vehicles at the right price and placing them",
+                    "Collecting POD from the unloading point",
+                    "Collecting advance and balance payments from the LSP"
+                ],
+                correct: 2 // Collecting POD from the unloading point
+            },
+            {
+                question: "What is the role of a Collection POC?",
+                options: [
+                    "LSP hunting and onboarding, and entering orders into the system (CRM)",
+                    "Searching for vehicles at the right price and placing them",
+                    "Collecting POD from the unloading point",
+                    "Collecting advance and balance payments from the LSP"
+                ],
+                correct: 3 // Collecting advance and balance payments...
+            },
+            {
+                question: "If the LSP rate is ₹50,000 and we are getting a vehicle from a Fleet Owner at ₹52,000, should the PSA place the vehicle?",
+                options: ["Yes", "No", "None of the above", "All of the above"],
+                correct: 1 // No
+            },
+            {
+                question: "After a vehicle is allocated, which team is responsible for ensuring it reaches the loading location on time?",
+                options: ["Control Tower", "Demand", "PSA", "All of the above"],
+                correct: 0 // Control Tower
+            }
+        ];
+
+        // Variables to track quiz state
+        let currentQuestionIndex = 0;
+        let selectedOption = null;
+        let score = 0;
+
+        // DOM Elements
+        const questionElement = document.getElementById('question');
+        const optionsContainer = document.getElementById('options-container');
+        const errorMessageElement = document.getElementById('error-message');
+        const prevButton = document.getElementById('prev-btn');
+        const nextButton = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const quizContent = document.getElementById('quiz-content');
+
+        // Function to load the current question
+        function loadQuestion() {
+            resetState();
+            
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionElement.innerHTML = `<span class="question-number">Question ${currentQuestionIndex + 1}/${quizData.length}:</span> ${currentQuestion.question}`;
+            
+            // Create options buttons
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('option');
+                button.addEventListener('click', () => selectOption(index, button));
+                optionsContainer.appendChild(button);
+            });
+            
+            // Update progress bar
+            progressBar.style.width = `${((currentQuestionIndex + 1) / quizData.length) * 100}%`;
+            
+            // Update buttons state
+            prevButton.disabled = currentQuestionIndex === 0;
+            
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextButton.textContent = 'Finish';
+            } else {
+                nextButton.textContent = 'Next';
+            }
+        }
+
+        // Function to handle option selection
+        function selectOption(index, buttonElement) {
+            // Remove selected class from all options
+            const allOptions = document.querySelectorAll('.option');
+            allOptions.forEach(btn => {
+                btn.classList.remove('selected');
+                btn.disabled = false;
+            });
+            
+            // Add selected class to clicked option
+            buttonElement.classList.add('selected');
+            selectedOption = index;
+            
+            // Clear any error message
+            errorMessageElement.textContent = "";
+        }
+
+        // Function to reset the state
+        function resetState() {
+            selectedOption = null;
+            errorMessageElement.textContent = "";
+            optionsContainer.innerHTML = '';
+        }
+
+        // Function to show results
+        function showResults() {
+            quizContent.innerHTML = `
+                <div class="result-container">
+                    <h2>Quiz Complete!</h2>
+                    <p>You answered</p>
+                    <div class="score">${score}/${quizData.length}</div>
+                    <p>questions correctly</p>
+                    <button class="restart-btn" onclick="restartQuiz()">Restart Quiz</button>
+                </div>
+            `;
+        }
+
+        // Function to restart the quiz
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            loadQuestion();
+            
+            // Reset the quiz content
+            const quizContainer = document.querySelector('.container');
+            quizContainer.querySelector('.header').style.display = 'block';
+            quizContent.innerHTML = `
+                <h2 class="question" id="question">Question will be displayed here</h2>
+                <div class="options-container" id="options-container"></div>
+                <p class="error-message" id="error-message"></p>
+                <div class="controls">
+                    <button id="prev-btn" disabled>Previous</button>
+                    <button id="next-btn">Next</button>
+                </div>
+            `;
+            
+            // Reinitialize the DOM elements and event listeners
+            questionElement = document.getElementById('question');
+            optionsContainer = document.getElementById('options-container');
+            errorMessageElement = document.getElementById('error-message');
+            prevButton = document.getElementById('prev-btn');
+            nextButton = document.getElementById('next-btn');
+            
+            prevButton.addEventListener('click', goToPreviousQuestion);
+            nextButton.addEventListener('click', goToNextQuestion);
+        }
+
+        // Function to go to the next question
+        function goToNextQuestion() {
+            if (selectedOption === null) {
+                errorMessageElement.textContent = "❌ Please select an option!";
+                return;
+            }
+            
+            // Check if the answer is correct
+            const currentQuestion = quizData[currentQuestionIndex];
+            const allOptions = document.querySelectorAll('.option');
+            
+            if (selectedOption === currentQuestion.correct) {
+                score++;
+                allOptions[selectedOption].classList.add('correct');
+                errorMessageElement.textContent = "✅ Correct Answer!";
+                errorMessageElement.style.color = '#2ecc71';
+            } else {
+                allOptions[selectedOption].classList.add('incorrect');
+                allOptions[currentQuestion.correct].classList.add('correct');
+                errorMessageElement.textContent = "❌ Incorrect Answer!";
+                errorMessageElement.style.color = '#e74c3c';
+            }
+            
+            // Disable all options after selection
+            allOptions.forEach(option => {
+                option.disabled = true;
+            });
+            
+            // Wait for 1.5 seconds before moving to the next question
+            setTimeout(() => {
+                currentQuestionIndex++;
+                
+                if (currentQuestionIndex < quizData.length) {
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+            }, 1500);
+        }
+
+        // Function to go to the previous question
+        function goToPreviousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        // Add event listeners to buttons
+        prevButton.addEventListener('click', goToPreviousQuestion);
+        nextButton.addEventListener('click', goToNextQuestion);
+
+        // Start the quiz
+        loadQuestion();
+    </script>
+</body>
+</html>
